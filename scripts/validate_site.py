@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 REQUIRED_PAGES = {
     "/": "index.html",
     "/car-accident-lawyer/": "car-accident-lawyer/index.html",
+    "/delivery-driver-injury-lawyer/": "delivery-driver-injury-lawyer/index.html",
+    "/rideshare-accident-lawyer/": "rideshare-accident-lawyer/index.html",
     "/agoura-hills/": "agoura-hills/index.html",
     "/camarillo/": "camarillo/index.html",
     "/newbury-park/": "newbury-park/index.html",

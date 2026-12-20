@@ -97,7 +97,8 @@ check('empty POST rejected with VALIDATION_ERROR (function live, nothing sent)',
 
 // 3. Browser wiring on the deployed build (submission intercepted; no email).
 const browser = await playwright.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-for (const p of ['/newbury-park/', '/westlake-village/', '/car-accident-lawyer/', '/ru/']) {
+for (const p of ['/newbury-park/', '/westlake-village/', '/car-accident-lawyer/', '/ru/', '/delivery-driver-injury-lawyer/', '/rideshare-accident-lawyer/']) {
+  check(`required native form ${p}`, formPages.includes(p), { path: p });
   if (!formPages.includes(p)) continue;
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();

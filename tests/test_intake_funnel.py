@@ -27,6 +27,8 @@ class NativeFormTests(unittest.TestCase):
         pages = form_pages()
         self.assertIn("newbury-park/index.html", pages)
         self.assertIn("westlake-village/index.html", pages)
+        self.assertIn("delivery-driver-injury-lawyer/index.html", pages)
+        self.assertIn("rideshare-accident-lawyer/index.html", pages)
         for rel, html in pages.items():
             form = re.search(r"<form data-form-integration=\"pending\"[^>]*>.*?</form>", html, re.S).group(0)
             with self.subTest(page=rel):
