@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+# Cloudflare-managed email obfuscation endpoint is not an indexable page.
+Disallow: /cdn-cgi/l/email-protection
 Sitemap: https://thousandoaksinjury.com/sitemap.xml
