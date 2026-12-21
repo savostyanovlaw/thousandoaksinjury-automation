@@ -148,7 +148,12 @@ def validate_site(root: Path):
     robots = root / "robots.txt"
     if not robots.exists(): errors.append("missing robots.txt")
     else:
-        if "sitemap:" not in robots.read_text(encoding="utf-8").lower(): errors.append("robots.txt missing Sitemap declaration")
+        robots_text = robots.read_text(encoding="utf-8")
+        if "sitemap:" not in robots_text.lower(): errors.append("robots.txt missing Sitemap declaration")
+        # Keep crawlers out of the Cloudflare-generated email-protection route
+        # while allowing the real pages and other resources to be crawled.
+        if not re.search(r"(?im)^\s*disallow:\s*/cdn-cgi/l/email-protection\s*(?:#.*)?$", robots_text):
+            errors.append("robots.txt missing Cloudflare email-protection exclusion")
     return errors
 
 def main():
