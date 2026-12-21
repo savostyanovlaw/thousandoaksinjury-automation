@@ -23,6 +23,7 @@ ROUTES = {
     "/motorcycle-accident-lawyer/": "motorcycle-accident-lawyer/index.html",
     "/attorney/alexey-savostyanov/": "attorney/alexey-savostyanov/index.html",
     "/videos/": "videos/index.html",
+    "/crash-court/": "crash-court/index.html",
 }
 
 
@@ -75,6 +76,36 @@ class ValidateSiteTests(unittest.TestCase):
             (root / "sitemap.xml").write_text('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', encoding="utf-8")
         self.assertTrue(any("sitemap missing required URL" in e for e in self.run_case(mutate)))
 
+    def test_wrong_canonical_host(self):
+        def mutate(root):
+            p = root / "index.html"
+            p.write_text(page("/").replace("https://thousandoaksinjury.com/", "https://www.thousandoaksinjury.com/"), encoding="utf-8")
+        self.assertTrue(any("canonical URL mismatch" in e for e in self.run_case(mutate)))
+
+    def test_sitemap_rejects_redirect_variant_and_duplicates(self):
+        def mutate(root):
+            p = root / "sitemap.xml"
+            s = p.read_text(encoding="utf-8")
+            p.write_text(s.replace("</urlset>", "<url><loc>http://thousandoaksinjury.com/</loc></url><url><loc>https://thousandoaksinjury.com/</loc></url></urlset>"), encoding="utf-8")
+        errors = self.run_case(mutate)
+        self.assertTrue(any("noncanonical URL" in e for e in errors))
+        self.assertTrue(any("duplicate URL" in e for e in errors))
+
+    def test_sitemap_rejects_missing_page(self):
+        def mutate(root):
+            p = root / "sitemap.xml"
+            p.write_text(p.read_text(encoding="utf-8").replace("</urlset>", "<url><loc>https://thousandoaksinjury.com/missing/</loc></url></urlset>"), encoding="utf-8")
+        self.assertTrue(any("no corresponding HTML page" in e for e in self.run_case(mutate)))
+
+    def test_sitemap_rejects_noindex_optional_page(self):
+        def mutate(root):
+            p = root / "sitemap.xml"
+            p.write_text(p.read_text(encoding="utf-8").replace("</urlset>", "<url><loc>https://thousandoaksinjury.com/optional/</loc></url></urlset>"), encoding="utf-8")
+            optional = root / "optional" / "index.html"
+            optional.parent.mkdir()
+            optional.write_text(page("/optional/", extra='<meta name="robots" content="noindex">'), encoding="utf-8")
+        self.assertTrue(any("not an indexable self-canonical page" in e for e in self.run_case(mutate)))
+
     def test_banned_copy(self):
         def mutate(root): (root / "index.html").write_text(page("/", body="No Fee Unless We Win"), encoding="utf-8")
         self.assertTrue(any("banned launch copy" in e for e in self.run_case(mutate)))
@@ -97,3 +128,4 @@ class ValidateSiteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

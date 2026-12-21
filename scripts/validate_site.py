@@ -8,6 +8,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 
+CANONICAL_ORIGIN = "https://thousandoaksinjury.com"
+
 REQUIRED_PAGES = {
     "/": "index.html",
     "/car-accident-lawyer/": "car-accident-lawyer/index.html",
@@ -26,6 +28,7 @@ REQUIRED_PAGES = {
     "/motorcycle-accident-lawyer/": "motorcycle-accident-lawyer/index.html",
     "/attorney/alexey-savostyanov/": "attorney/alexey-savostyanov/index.html",
     "/videos/": "videos/index.html",
+    "/crash-court/": "crash-court/index.html",
 }
 
 BANNED_COPY = (
@@ -85,7 +88,7 @@ def validate_site(root: Path):
         parser = _parse(page)
         if parser.h1_count != 1: errors.append(f"{rel}: expected exactly 1 H1, found {parser.h1_count}")
         if not parser.canonical: errors.append(f"{rel}: missing canonical")
-        elif urlparse(parser.canonical).path != route: errors.append(f"{rel}: canonical path mismatch: {parser.canonical}")
+        elif parser.canonical != CANONICAL_ORIGIN + route: errors.append(f"{rel}: canonical URL mismatch: {parser.canonical}")
         if parser.noindex: errors.append(f"{rel}: unexpected noindex")
         for block in parser.jsonld:
             if block:
@@ -117,7 +120,28 @@ def validate_site(root: Path):
         try:
             tree = ET.parse(sitemap)
             ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-            urls = {urlparse(n.text or "").path for n in tree.findall(".//sm:loc", ns)}
+            urls = set()
+            for node in tree.findall(".//sm:loc", ns):
+                url = node.text or ""
+                parsed = urlparse(url)
+                route = parsed.path
+                if not route.startswith("/") or "//" in route or any(part in (".", "..") for part in route.split("/")) or url != CANONICAL_ORIGIN + route:
+                    errors.append(f"sitemap contains noncanonical URL: {url}")
+                    continue
+                if route in urls:
+                    errors.append(f"sitemap duplicate URL: {url}")
+                    continue
+                urls.add(route)
+                if route not in REQUIRED_PAGES:
+                    candidate = root / route.lstrip("/")
+                    if route.endswith("/"):
+                        candidate = candidate / "index.html"
+                    if not candidate.is_file() or candidate.suffix.lower() != ".html":
+                        errors.append(f"sitemap URL has no corresponding HTML page: {url}")
+                    else:
+                        parser = _parse(candidate)
+                        if parser.noindex or parser.canonical != url:
+                            errors.append(f"sitemap URL is not an indexable self-canonical page: {url}")
             for route in REQUIRED_PAGES:
                 if route not in urls: errors.append(f"sitemap missing required URL: {route}")
         except Exception as e: errors.append(f"invalid sitemap.xml: {e}")
@@ -137,3 +161,4 @@ def main():
     return 0
 
 if __name__ == "__main__": sys.exit(main())
+
