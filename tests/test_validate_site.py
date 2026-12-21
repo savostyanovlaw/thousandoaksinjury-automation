@@ -40,7 +40,7 @@ def build_site(root: Path):
         p.write_text(page(route, extra=extra), encoding="utf-8")
     urls = "".join(f"<url><loc>https://thousandoaksinjury.com{r}</loc></url>" for r in ROUTES)
     (root / "sitemap.xml").write_text(f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
-    (root / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://thousandoaksinjury.com/sitemap.xml\n", encoding="utf-8")
+    (root / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /cdn-cgi/l/email-protection\nSitemap: https://thousandoaksinjury.com/sitemap.xml\n", encoding="utf-8")
 
 
 class ValidateSiteTests(unittest.TestCase):
@@ -50,6 +50,12 @@ class ValidateSiteTests(unittest.TestCase):
 
     def test_clean_fixture_passes(self):
         self.assertEqual(self.run_case(lambda root: None), [])
+
+    def test_robots_requires_cloudflare_email_protection_exclusion(self):
+        def mutate(root):
+            p = root / "robots.txt"
+            p.write_text(p.read_text(encoding="utf-8").replace("Disallow: /cdn-cgi/l/email-protection\n", ""), encoding="utf-8")
+        self.assertTrue(any("Cloudflare email-protection exclusion" in e for e in self.run_case(mutate)))
 
     def test_missing_canonical(self):
         def mutate(root): (root / "index.html").write_text('<html><body><h1>x</h1></body></html>', encoding="utf-8")
