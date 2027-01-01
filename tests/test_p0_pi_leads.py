@@ -47,7 +47,10 @@ class MobileContactBarTests(unittest.TestCase):
                 self.assertIn('role="region"', bar)
                 self.assertIn(PHONE_HREF, bar)
                 self.assertIn(f'<span class="mobile-action-number">{PHONE_TEXT}</span>', bar)
-                self.assertRegex(bar, r'href="/?#contact">(Free Consultation|Бесплатная консультация)</a>')
+                if route.startswith("/ru/") and route != "/ru/":
+                    self.assertIn('href="/ru/#contact">Бесплатная консультация</a>', bar)
+                else:
+                    self.assertRegex(bar, r'href="/?#contact">(Free Consultation|Бесплатная консультация)</a>')
 
     def test_css_styles_number_and_compacts_mobile_consent_banner(self):
         css = read(SITE / "assets" / "city-pages.css")

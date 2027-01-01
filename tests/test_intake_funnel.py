@@ -65,7 +65,12 @@ class CallToActionTests(unittest.TestCase):
                 tels = set(re.findall(r'href="(tel:[^"]+)"', html))
                 self.assertEqual(tels, {PHONE_HREF})
                 self.assertRegex(html, r'class="mobile-action-bar"[^>]*><a href="tel:\+18182138798">')
-                self.assertIn("/assets/lead-events.js", html)
+                if path in ("case-readiness/", "ru/case-readiness/"):
+                    self.assertEqual(re.findall(r'<script src="([^"]+)"', html), ["/assets/readiness.js"])
+                    self.assertIn("connect-src 'none'", html)
+                    self.assertNotIn("<form", html)
+                else:
+                    self.assertIn("/assets/lead-events.js", html)
 
 
 class HighIntentSeoTests(unittest.TestCase):
