@@ -302,13 +302,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var isRussian = (document.documentElement.lang || '').toLowerCase().indexOf('ru') === 0;
   var messages = isRussian ? {
-    ready: 'Защищённая онлайн-форма активна. Не отправляйте срочную информацию, если срок может истечь до ответа фирмы.',
+    ready: 'Не отправляйте срочную информацию, если срок может истечь до ответа фирмы.',
     sending: 'Отправляем сообщение…',
     success: 'Спасибо. Ваш запрос отправлен в Savostyanov Law Corporation. Фирма свяжется с вами после рассмотрения сообщения.',
     error: 'Не удалось отправить сообщение. Позвоните по номеру (818) 213-8798 или напишите на attorney@savostyanovlaw.com.',
     validation: 'Проверьте обязательные поля и исправьте выделенное поле.'
   } : {
-    ready: 'Secure online submission is available. Do not rely on this form for a deadline or other time-sensitive matter.',
+    ready: 'Do not rely on this form for a deadline or other time-sensitive matter.',
     sending: 'Sending your message…',
     success: 'Thank you. Your request was sent to Savostyanov Law Corporation. The firm will contact you after reviewing it.',
     error: 'We could not send your message. Please call (818) 213-8798 or email attorney@savostyanovlaw.com.',
