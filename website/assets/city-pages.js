@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var consentText = (document.documentElement.lang || '').toLowerCase().indexOf('ru') === 0 ? {
     region: 'Уведомление о cookie',
     title: 'Файлы cookie',
-    body: 'Мы используем необходимые cookie для работы сайта. Аналитические cookie помогают понять посещаемость сайта и используются только с вашего согласия.',
+    body: 'Необходимые cookie обеспечивают работу сайта. Аналитика только с вашего согласия.',
     reject: 'Отклонить все',
     manage: 'Настроить',
     accept: 'Принять все',
