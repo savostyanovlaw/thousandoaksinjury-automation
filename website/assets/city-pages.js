@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
   } : {
     region: 'Cookie notice',
     title: 'Cookie Notice',
-    body: 'We use necessary cookies to run this website. Analytics cookies help us understand website traffic and are used only if you allow them.',
+    body: 'Necessary cookies run this site. We use analytics cookies only with your consent.',
     reject: 'Reject All',
     manage: 'Manage Preferences',
     accept: 'Accept All',
@@ -113,7 +113,9 @@ document.addEventListener('DOMContentLoaded', function () {
       '<button type="button" class="cookie-btn cookie-btn--secondary" data-cookie-reject-all>' + consentText.reject + '</button>' +
       '<button type="button" class="cookie-btn cookie-btn--secondary" data-cookie-manage>' + consentText.manage + '</button>' +
       '<button type="button" class="cookie-btn cookie-btn--primary" data-cookie-accept-all>' + consentText.accept + '</button></div>';
-    document.body.appendChild(banner);
+    var actions = document.querySelector('.hero .btn-row');
+    if (actions) actions.insertAdjacentElement('afterend', banner);
+    else document.body.appendChild(banner);
   }
 
   if (!document.getElementById('cookie-modal')) {
@@ -204,8 +206,11 @@ document.addEventListener('DOMContentLoaded', function () {
       store(prefs); applyConsent(prefs);
     });
   });
+  var consentTrigger;
   document.querySelectorAll('[data-cookie-manage]').forEach(function (button) {
-    button.addEventListener('click', function () {
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      consentTrigger = button;
       var current = getStored();
       var analyticsToggle = document.getElementById('consent-analytics');
       var marketingToggle = document.getElementById('consent-marketing');
@@ -232,8 +237,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   if (modalOverlay) {
+    function dismissPreferences() {
+      modalOverlay.classList.remove('show');
+      if (consentTrigger) consentTrigger.focus();
+    }
+    modalOverlay.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') dismissPreferences();
+      if (event.key !== 'Tab') return;
+      var items = modalOverlay.querySelectorAll('input:enabled, button:enabled');
+      var first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && (event.target === first || event.target.matches('[role="dialog"]'))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && event.target === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
     modalOverlay.addEventListener('click', function (event) {
-      if (event.target === modalOverlay) modalOverlay.classList.remove('show');
+      if (event.target === modalOverlay) dismissPreferences();
     });
   }
 
@@ -280,13 +302,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var isRussian = (document.documentElement.lang || '').toLowerCase().indexOf('ru') === 0;
   var messages = isRussian ? {
-    ready: 'Защищённая онлайн-форма активна. Не отправляйте срочную информацию, если срок может истечь до ответа фирмы.',
+    ready: 'Не отправляйте срочную информацию, если срок может истечь до ответа фирмы.',
     sending: 'Отправляем сообщение…',
     success: 'Спасибо. Ваш запрос отправлен в Savostyanov Law Corporation. Фирма свяжется с вами после рассмотрения сообщения.',
     error: 'Не удалось отправить сообщение. Позвоните по номеру (818) 213-8798 или напишите на attorney@savostyanovlaw.com.',
     validation: 'Проверьте обязательные поля и исправьте выделенное поле.'
   } : {
-    ready: 'Secure online submission is available. Do not rely on this form for a deadline or other time-sensitive matter.',
+    ready: 'Do not rely on this form for a deadline or other time-sensitive matter.',
     sending: 'Sending your message…',
     success: 'Thank you. Your request was sent to Savostyanov Law Corporation. The firm will contact you after reviewing it.',
     error: 'We could not send your message. Please call (818) 213-8798 or email attorney@savostyanovlaw.com.',
